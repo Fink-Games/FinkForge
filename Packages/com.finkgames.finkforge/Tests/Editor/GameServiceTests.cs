@@ -314,7 +314,8 @@ namespace FinkForge.Tests
                 Success = true,
                 Paused = false
             });
-            public UniTask SendLightRequestAsync(string method, string path, string json) => UniTask.CompletedTask;
+            public UniTask<FinkResponse> SendLightRequestAsync(string method, string path, string json) =>
+                UniTask.FromResult(new FinkResponse(200, true, "{\"success\":true,\"applied\":true}", null));
 
             public async UniTask<bool> SendAsync(PendingDelivery delivery)
             {

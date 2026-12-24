@@ -259,17 +259,30 @@ void HandlePauseStateChanged(bool paused, string reason, string until)
 
 ### Masa ışıkları
 
+`Fink.Lights` kullanımdan kaldırılmak üzere işaretlenmiştir; yeni kodlarda `Fink.TableLights` kullanın. Efektler masanın sunduğu katalogla sınırlıdır:
+
+```csharp
+Fink.TableLights.PlayEffect(new TableLightEffect(TableLightEffectType.Pulse)
+{
+    Seat = 2,
+    Colors = new[] { "#8B5CF6" },
+    DurationMs = 1500
+});
+```
+
+İsteğe bağlı `Fink.TableLights.OnResponse` olayı tüm ışık isteklerinin HTTP sonucunu bildirir. `StatusCode` 0 ise HTTP yanıtı alınmamıştır; `Applied` null ise yanıt bu bilgiyi içermiyordur. Olay dinleyicilerini kullanımdan sonra kaldırın. Işık isteği oyun oturumu sırasında uygulanır.
+
 Işık çağrıları lifecycle'dan bağımsızdır ve oyunu bekletmez. Table ışık desteği yoksa veya ışıklar kapalıysa çağrı güvenle yok sayılabilir.
 
 ```csharp
-Fink.Lights.SendEvent("score", seatId: 2);
-Fink.Lights.SendEvent("win", seats: new[] { 0, 2 });
-Fink.Lights.SendEvent("bonus", seatId: 1, intensity: "big");
+Fink.TableLights.SendEvent("score", seatId: 2);
+Fink.TableLights.SendEvent("win", seats: new[] { 0, 2 });
+Fink.TableLights.SendEvent("bonus", seatId: 1, intensity: "big");
 
-Fink.Lights.SetTurn(3);
-Fink.Lights.SetTimer(15000, seatId: 3);
-Fink.Lights.ClearTimer();
-Fink.Lights.ClearState();
+Fink.TableLights.SetTurn(3);
+Fink.TableLights.SetTimer(15000, seatId: 3);
+Fink.TableLights.ClearTimer();
+Fink.TableLights.ClearState();
 ```
 
 `SendEvent` `/v1/lights/event`, state çağrıları `/v1/lights/state`, `ClearState` ise `DELETE /v1/lights/state` kullanır. Çağrılar arka planda yapılır, yaklaşık 500 ms timeout kullanır ve başarısız ışık çağrıları tekrar denenmez.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0
+
+- Added `Fink.TableLights` and custom table effects using `TableLightEffect` and `TableLightEffectType`.
+- Added asynchronous light response diagnostics via `Fink.TableLights.OnResponse`.
+- Deprecated `Fink.Lights`; existing calls continue to forward to `Fink.TableLights`.
+
 ## 0.9.0
 
 - Added independent table light event and persistent-state APIs.

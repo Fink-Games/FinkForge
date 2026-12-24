@@ -232,17 +232,30 @@ void HandlePauseStateChanged(bool paused, string reason, string until)
 
 ### Table lights
 
+`Fink.Lights` is deprecated; use `Fink.TableLights` in new code. Custom effects use the table's built-in effect catalog:
+
+```csharp
+Fink.TableLights.PlayEffect(new TableLightEffect(TableLightEffectType.Pulse)
+{
+    Seat = 2,
+    Colors = new[] { "#8B5CF6" },
+    DurationMs = 1500
+});
+```
+
+The optional `Fink.TableLights.OnResponse` event reports HTTP results for light requests. A `StatusCode` of 0 means no HTTP response was received; `Applied` is null when the response omits that information. Unsubscribe listeners when finished. Light requests are applied during an active game session.
+
 Light calls are independent from the lifecycle and never block gameplay. If a Table has no lights or lights are disabled, the call can be safely ignored.
 
 ```csharp
-Fink.Lights.SendEvent("score", seatId: 2);
-Fink.Lights.SendEvent("win", seats: new[] { 0, 2 });
-Fink.Lights.SendEvent("bonus", seatId: 1, intensity: "big");
+Fink.TableLights.SendEvent("score", seatId: 2);
+Fink.TableLights.SendEvent("win", seats: new[] { 0, 2 });
+Fink.TableLights.SendEvent("bonus", seatId: 1, intensity: "big");
 
-Fink.Lights.SetTurn(3);
-Fink.Lights.SetTimer(15000, seatId: 3);
-Fink.Lights.ClearTimer();
-Fink.Lights.ClearState();
+Fink.TableLights.SetTurn(3);
+Fink.TableLights.SetTimer(15000, seatId: 3);
+Fink.TableLights.ClearTimer();
+Fink.TableLights.ClearState();
 ```
 
 `SendEvent` uses `/v1/lights/event`, state calls use `/v1/lights/state`, and `ClearState` sends `DELETE /v1/lights/state`. Calls run in the background with an approximately 500 ms timeout and failed light calls are never retried.

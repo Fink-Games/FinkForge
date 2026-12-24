@@ -80,8 +80,13 @@ namespace FinkForge
             }
         }
 
-        public static class Lights
+        public static class TableLights
         {
+            public static event Action<TableLightResponse> OnResponse
+            {
+                add => FinkRuntime.Instance.LightResponseReceived += value;
+                remove => FinkRuntime.Instance.LightResponseReceived -= value;
+            }
             public static void SendEvent(string type, int? seatId = null, int[] seats = null, string intensity = null) =>
                 FinkRuntime.Instance.SendLightEvent(type, seatId, seats, intensity);
             public static void SetTurn(int seatId) => FinkRuntime.Instance.SetLightTurn(seatId);
@@ -89,6 +94,20 @@ namespace FinkForge
             public static void SetTimer(int durationMs, int? seatId = null) => FinkRuntime.Instance.SetLightTimer(durationMs, seatId);
             public static void ClearTimer() => FinkRuntime.Instance.ClearLightTimer();
             public static void ClearState() => FinkRuntime.Instance.ClearLightState();
+            public static void PlayEffect(TableLightEffect effect) =>
+                FinkRuntime.Instance.PlayLightEffect(effect);
+        }
+
+        [Obsolete("Fink.Lights is deprecated and will be removed in a future release. Use Fink.TableLights instead.")]
+        public static class Lights
+        {
+            public static void SendEvent(string type, int? seatId = null, int[] seats = null, string intensity = null) =>
+                TableLights.SendEvent(type, seatId, seats, intensity);
+            public static void SetTurn(int seatId) => TableLights.SetTurn(seatId);
+            public static void ClearTurn() => TableLights.ClearTurn();
+            public static void SetTimer(int durationMs, int? seatId = null) => TableLights.SetTimer(durationMs, seatId);
+            public static void ClearTimer() => TableLights.ClearTimer();
+            public static void ClearState() => TableLights.ClearState();
         }
 
         public static class Launch

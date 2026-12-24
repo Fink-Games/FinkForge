@@ -7,6 +7,7 @@ using FinkForge.Environment;
 using FinkForge.Game;
 using FinkForge.Inactivity;
 using FinkForge.Players;
+using FinkForge.TableLights;
 using FinkForge.Transport;
 using Cysharp.Threading.Tasks;
 
@@ -31,7 +32,7 @@ namespace FinkForge.Core
         private readonly HeartbeatService _heartbeat;
         private readonly InactivityService _inactivity;
         private readonly PauseService _pause;
-        private readonly LightService _lights;
+        private readonly TableLightService _lights;
         private readonly ApplicationService _application;
 
         private FinkRuntime()
@@ -47,7 +48,7 @@ namespace FinkForge.Core
             _heartbeat = new HeartbeatService(_transport);
             App = new GameService(Players, Config, _finishOutbox, _heartbeat, _state, _settings);
             _pause = new PauseService(_transport, OnPauseStateChanged);
-            _lights = new LightService(_transport);
+            _lights = new TableLightService(_transport);
             App.SessionStarted += () => _pause.Start(Time.realtimeSinceStartup);
             _inactivity = new InactivityService(Config,
                 () => _state.CurrentSession != null && _state.CurrentSession.State == FinkSessionState.Active,
@@ -110,6 +111,12 @@ namespace FinkForge.Core
         public void SetLightTimer(int durationMs, int? seatId) => _lights.SetTimer(durationMs, seatId);
         public void ClearLightTimer() => _lights.ClearTimer();
         public void ClearLightState() => _lights.ClearState();
+        public void PlayLightEffect(TableLightEffect effect) => _lights.PlayEffect(effect);
+        public event Action<TableLightResponse> LightResponseReceived
+        {
+            add => _lights.ResponseReceived += value;
+            remove => _lights.ResponseReceived -= value;
+        }
         public event Action<bool, string, string> PauseStateChanged;
         public event Action InactivityTimedOut
         {

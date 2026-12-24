@@ -209,13 +209,26 @@ Bu değer `scoreEnabled` değerinden bağımsızdır. Skorsuz bir oyun takımlı
 
 ### Masa ışıkları
 
-Işık çağrıları lifecycle'dan bağımsızdır ve oyunu bekletmez. Oyun `Fink.Lights.SendEvent`, `SetTurn`, `SetTimer`, `ClearTimer` ve `ClearState` API'lerini kullanabilir. Çağrılar arka planda yaklaşık 500 ms timeout ile yapılır; başarısız ışık çağrıları tekrar denenmez.
+`Fink.Lights` kullanımdan kaldırılmak üzere işaretlenmiştir; yeni kodlarda `Fink.TableLights` kullanın. Efektler masanın sunduğu katalogla sınırlıdır:
 
 ```csharp
-Fink.Lights.SendEvent("score", seatId: 2);
-Fink.Lights.SendEvent("win", seats: new[] { 0, 2 });
-Fink.Lights.SetTurn(3);
-Fink.Lights.SetTimer(15000, seatId: 3);
+Fink.TableLights.PlayEffect(new TableLightEffect(TableLightEffectType.Pulse)
+{
+    Seat = 2,
+    Colors = new[] { "#8B5CF6" },
+    DurationMs = 1500
+});
+```
+
+İsteğe bağlı `Fink.TableLights.OnResponse` olayı tüm ışık isteklerinin HTTP sonucunu bildirir. `StatusCode` 0 ise HTTP yanıtı alınmamıştır; `Applied` null ise yanıt bu bilgiyi içermiyordur. Olay dinleyicilerini kullanımdan sonra kaldırın. Işık isteği oyun oturumu sırasında uygulanır.
+
+Işık çağrıları lifecycle'dan bağımsızdır ve oyunu bekletmez. Oyun `Fink.TableLights.SendEvent`, `SetTurn`, `SetTimer`, `ClearTimer` ve `ClearState` API'lerini kullanabilir. Çağrılar arka planda yaklaşık 500 ms timeout ile yapılır; başarısız ışık çağrıları tekrar denenmez.
+
+```csharp
+Fink.TableLights.SendEvent("score", seatId: 2);
+Fink.TableLights.SendEvent("win", seats: new[] { 0, 2 });
+Fink.TableLights.SetTurn(3);
+Fink.TableLights.SetTimer(15000, seatId: 3);
 ```
 
 ### Oyun ayarını oluşturma

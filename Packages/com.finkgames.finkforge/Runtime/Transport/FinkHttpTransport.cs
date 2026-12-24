@@ -76,15 +76,21 @@ namespace FinkForge.Transport
             return state;
         }
 
-        public async UniTask SendLightRequestAsync(string method, string path, string json)
+        public async UniTask<FinkResponse> SendLightRequestAsync(string method, string path, string json)
         {
             try
             {
-                await SendRequestAsync(method, path, json).Timeout(TimeSpan.FromMilliseconds(500));
+                return await SendRequestAsync(method, path, json, captureHttpErrors: true)
+                    .Timeout(TimeSpan.FromMilliseconds(500));
             }
-            catch
+            catch (TimeoutException)
             {
-                // Lights are visual telemetry. Never block gameplay or retry a light call.
+                return new FinkResponse(0, false, null, "Light request timed out.");
+            }
+            catch (Exception)
+            {
+                // Avoid exposing launch credentials or internal request details in diagnostics.
+                return new FinkResponse(0, false, null, "Light request could not be completed.");
             }
         }
 
@@ -103,7 +109,7 @@ namespace FinkForge.Transport
             }
         }
 
-        private async UniTask<FinkResponse> SendRequestAsync(string method, string path, string json)
+        private async UniTask<FinkResponse> SendRequestAsync(string method, string path, string json, bool captureHttpErrors = false)
         {
             if (!environment.IsConfigured)
             {
@@ -131,7 +137,8 @@ namespace FinkForge.Transport
             }
             catch (Exception exception)
             {
-                throw new FinkTransportException("Table Runtime request failed.", true, exception);
+                if (!captureHttpErrors || request.result != UnityWebRequest.Result.ProtocolError || request.responseCode == 0)
+                    throw new FinkTransportException("Table Runtime request failed.", true, exception);
             }
 
             var status = (int)request.responseCode;
